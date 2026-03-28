@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Secure Quantum Voting</title>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #7000ff;
+            --glass: rgba(255, 255, 255, 0.1);
+            --text: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* Animated Background Elements */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1) translate(-10%, -10%); }
+            100% { transform: scale(1.2) translate(10%, 10%); }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 450px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        #captcha {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            color: var(--primary);
+            margin: 10px 0;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(112, 0, 255, 0.4);
+        }
+
+        /* Voting Area Styles */
+        #voteArea {
+            display: none;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .candidate {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+
+        .candidate:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary);
+        }
+
+        .candidate img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Biometric Loading Simulation */
+        .scanning {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            position: relative;
+            animation: scanMove 2s infinite ease-in-out;
+        }
+
+        @keyframes scanMove {
+            0%, 100% { top: 0; }
+            50% { top: 50px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <div class="container" id="mainCard">
+        <div id="loginSection">
+            <img src="https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&q=80&w=200&h=200" class="hero-img" alt="Digital Identity">
+            
+            <h1>Nexus Identity</h1>
+            
+            <div class="input-group">
+                <input type="text" id="voterid" placeholder="Voter ID Hash">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Encryption Key">
+            </div>
+
+            <p id="captcha"></p>
+            <div class="input-group">
+                <input type="text" id="captchaInput" placeholder="Confirm Neural Link">
+            </div>
+
+            <button onclick="login()">AUTHORIZE ACCESS</button>
+
+            <div class="scanning" id="scanner">
+                <div class="scan-line"></div>
+                <p style="font-size: 0.8rem; color: var(--primary); margin-top: 10px;">ENCRYPTING BIOMETRICS...</p>
+            </div>
+        </div>
+
+        <div id="voteArea">
+            <h3>QUANTUM BALLOT</h3>
+            <p style="font-size: 0.8rem; opacity: 0.7;">Verified ID: <span id="displayID" style="color: var(--primary);"></span></p>
+            
+            <div class="candidate-grid">
+                <div class="candidate">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150&h=150" alt="Candidate A">
+                    <p>Candidate A</p>
+                    <button onclick="vote('A')" style="padding: 8px;">Cast Vote</button>
+                </div>
+                <div class="candidate">
+                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150&h=150" alt="Candidate B">
+                    <p>Candidate B</p>
+                    <button onclick="vote('B')" style="padding: 8px;">Cast Vote</button>
+                </div>
+            </div>
+            
+            <button onclick="logout()" style="background: transparent; border: 1px solid red; margin-top: 20px; font-size: 0.7rem;">TERMINATE SESSION</button>
+        </div>
+    </div>
+
+    <script>
+        // Generate Dynamic Captcha
+        let captchaValue = Math.floor(1000 + Math.random() * 9000);
+        document.getElementById("captcha").innerHTML = captchaValue;
+
+        function login() {
+            let voter = document.getElementById("voterid").value;
+            let pass = document.getElementById("password").value;
+            let captchaInput = document.getElementById("captchaInput").value;
+
+            if(localStorage.getItem(voter)) {
+                alert("⚠️ DISCREPANCY DETECTED: Identity has already cast a ballot.");
+                return;
+            }
+
+            // Using your original logic for demo purposes
+            if(voter == "1007" && pass == "vote" && captchaInput == captchaValue) {
+                document.getElementById("loginSection").style.opacity = "0.5";
+                document.getElementById("scanner").style.display = "block";
+                
+                setTimeout(() => {
+                    document.getElementById("loginSection").style.display = "none";
+                    document.getElementById("voteArea").style.display = "block";
+                    document.getElementById("displayID").innerText = voter;
+                }, 2500);
+            } else {
+                alert("ACCESS DENIED: Credentials do not match our secure records.");
+            }
+        }
+
+        function vote(candidate) {
+            let voter = document.getElementById("voterid").value;
+            if(confirm("Confirm selection for " + candidate + " onto the Blockchain?")) {
+                localStorage.setItem(voter, "voted");
+                alert("✅ TRANSACTION COMPLETE: Vote hashed and secured.");
+                location.reload(); 
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
